@@ -27,6 +27,10 @@ messages:
 
 **NOTE:** You usually won't want to prepend spaces to special tokens, [these should be added by the tokenizer](https://discuss.huggingface.co/t/skew-between-mistral-prompt-in-docs-vs-chat-template/66674) and aren't reflected in the Jinja previews.
 
+## Llama 3
+Axolotl puts in an extra <|eot_id|> in their chat template. Fixed here: 
+https://github.com/OpenAccess-AI-Collective/axolotl/pull/1635
+
 ## Mistral
 Mistral has a weird `inst` template.
 
