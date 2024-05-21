@@ -1,4 +1,5 @@
 We have questions. The only way to answer them is to train more models.
+All training logs are available here: https://wandb.ai/augmxnt/shisa-v2
 
 # Base Model
 
@@ -15,6 +16,13 @@ Here are the models we are testing as candidates for our base model.
 * One of the goals was to be able to have a base model Family where we could release a smaller and larger strong model. Yi 1.5 is ideal with a 6B, 9B, and 34B, and Llama 3 (8B, 70B) works well. Gemma has a 2.5B and 8.5B and a Gemma 2 27B coming in June which potentially could work. Swallow MX is a bit of an outlier, but I wanted to see if it's 100B JA token CPT gave it a noticeable advantage or not over the other models
 
 ## Results
+We'll use Llama 3 as our base:
+* Commercial friendly license (not Apache 2.0 but oh well)
+* Mature enough tuning infrastructure
+* Efficient tuning
+* Small (8B) and Large (70B) model
+* Relatively efficient tokenizer (1.4 is not bad)
+* Pretty decent built in JA (no additional pre-training necessary)
 
 | Model                           | Time H | Nodes | DeepSpeed  | Work GB | Final GB | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
 |---------------------------------|--------|-------|------------|---------|----------|-----------|----------|-------------|--------|-------------|-----------|
@@ -29,3 +37,181 @@ Here are the models we are testing as candidates for our base model.
 * All these scores were generated via vLLM with the following sampling parameters: `temperature: 0.2`, `min_p: 0.1`, `frequency_penalty: 0.5` - frequency penalty was used because repetition penalty is not available via vLLM's OpenAI compatible endpoint. fp of 0.0, 0.5, 0.8 were tested with JA MT-Bench, and the score and a quick spot check of the output was used to decide which to use.
 * shisa-v1-llama3-70b's average score of 7.17 matches gpt-3.5-turbo, which is a nice milestone
 * Yi 1.5 and Gemma underperformed the old gamma tune, and while Swallow MX was a slight bump up, it scored below Llama 3 8B. Considering that Llama 3 also has a 70B, that makes it the best choice to use as the base model
+
+# Sampling
+Using Shaberi, we compare `shisa-v1-llama3-8b` w/ some sampling comparisons with JA MT-Bench:
+
+With `min_p: 0.1` and `temperature`:
+```
+0.0: 6.20
+0.2: 6.38
+```
+
+With `min_p: 0.1, temperature: 0.2` and `frequency_penalty`:
+```
+0.0: 6.38
+0.5: 6.41
+0.8: 6.36
+```
+
+Doing a visual check it looks like we suffer a lot less from repetitions, and our scores go up almost across the board:
+
+| temp | min_p | fp  | AVG  | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| ---- | ----- | --- | ---- | -------- | ----------- | ------ | ----------- | --------- |
+| 0.2  | 0.1   | 0.5 | 6.29 | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| 0.0  | 0.0   | 0.0 | 6.10 | 6.52     | 6.20        | 6.37   | 5.33        | 90.34%    |
+# Training Efficiency
+
+While doing initial ablations, I wanted to double check on speeds. These are each 8 x H100 nodes. The results were somewhat surprising (but in a good way).
+
+| Model                               | Time H | Nodes | DeepSpeed  | train samp/s | Work GB | Final GB |
+| ----------------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
+| shisa-v1-llama3-8b.neftune          | 6.3    | 1     | zero2      | 23.48        | 400     | 15       |
+| shisa-ai/shisa-v1-llama3-8b.wd-0.05 | 1.6    | 1     | zero3_bf16 | 91.41        | 200     | 15       |
+| shisa-v1-llama3-8b.cosine           | 0.9    | 2     | zero3_bf16 | 173.00       | 200     | 15       |
+* We can see that `zero3_bf16` far outperforms `zero2` - about 4X faster on train samples/s
+* Also we can see that our node scaling works out to about what the DeepSpeed team reported - almost linear scaling (95%) with 2 nodes vs 1 on train samp/s. In practice with the overhead, our runs are about 1.9X faster using 2 nodes. It's still slightly more efficient to queue up single node slurm jobs for these small model ablations (especially if we want to script evals using single nodes as well), but it's nice to know if we wanted to we *could* scale up effectively to get faster training with additional nodes.
+
+Lastly, for reference, here's what the Llama 3 70B fine tune looks like:
+
+| Model                        | Time H | Nodes | DeepSpeed  | train samp/s | Work GB | Final GB |
+| ---------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
+| shisa-ai/shisa-v1-llama3-70b | 7.1    | 2     | zero3_bf16 | 20.94        | 1800    | 133      |
+
+# Weight Decay
+Setting Weight Decay to `0.05` vs `0.0` basically doesn't matter much for our data set.
+
+| Model                               | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| ----------------------------------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
+| shisa-ai/shisa-v1-llama3-8b         | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| shisa-ai/shisa-v1-llama3-8b.wd-0.05 | 6.24      | 6.40     | 6.83        | 6.18   | 5.55        | 89.52%    |
+# NEFTune
+There's been some discussion of whether NEFTune really works
+* https://github.com/neelsjain/NEFTune/issues/1
+
+It falls within margin of error for our testing it looks like:
+
+| Model                                             | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| ------------------------------------------------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
+| shisa-ai/shisa-v1-llama3-8b                       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| shisa-v1-llama3-8b.neftune                        | 6.35      | 6.52     | 6.45        | 6.76   | 5.67        | 92.01%    |
+| shisa-v1-llama3-8b.lr-2e5 (z2 vs z3 sanity check) | 6.35      | 6.24     | 6.85        | 6.79   | 5.51        | 92.33%    |
+
+It does however seem to make sure the embeds are not quite as overtrained, there is no overtraining warnings from weightwatcher:
+```
+❯ time ./weightwatcher-test.py  neftune
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:14<00:00,  3.69s/it]
+     layer_id    name         D     M      N    Q     alpha  ...   status    sv_max        sv_min  warning weak_rank_loss      xmax      xmin
+0           6  Linear  0.016763  4096   4096  1.0  2.007289  ...  success  0.085555  1.338459e-06                     715  0.007320  0.000053
+1           7  Linear  0.018861  1024   4096  4.0  2.031186  ...  success  0.067902  1.096377e-03                       0  0.004611  0.000027
+2           8  Linear  0.023562  1024   4096  4.0  2.944657  ...  success  0.037332  1.330959e-03                       0  0.001394  0.000138
+3           9  Linear  0.016998  4096   4096  1.0  2.480334  ...  success  0.186294  7.119675e-07                     730  0.034705  0.000903
+4          12  Linear  0.034730  4096  14336  3.5  3.334683  ...  success  0.133402  3.210300e-03                       0  0.017796  0.001869
+..        ...     ...       ...   ...    ...  ...       ...  ...      ...       ...           ...      ...            ...       ...       ...
+219       442  Linear  0.017993  1024   4096  4.0  2.958105  ...  success  0.100891  2.230362e-03                       0  0.010179  0.000287
+220       443  Linear  0.023840  4096   4096  1.0  2.975591  ...  success  0.280733  3.381923e-08                     302  0.078811  0.000939
+221       446  Linear  0.023168  4096  14336  3.5  3.173644  ...  success  0.359553  8.474479e-03                       0  0.129278  0.001825
+222       447  Linear  0.021586  4096  14336  3.5  3.001907  ...  success  0.325508  5.908186e-03                       0  0.105956  0.001346
+223       448  Linear  0.021606  4096  14336  3.5  2.966157  ...  success  0.180253  7.160987e-03                       0  0.032491  0.001108
+
+```
+
+# Cosine vs Linear LR Scheduler
+Like for NEFTune, using the cosine scheduler seems to fall within margin of error with our default linear results:
+
+| Model                                             | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| ------------------------------------------------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
+| shisa-ai/shisa-v1-llama3-8b                       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| shisa-v1-llama3-8b.cosine                         | 6.34      | 6.66     | 6.92        | 6.11   | 5.66        | 90.62%    |
+| shisa-v1-llama3-8b.lr-2e5 (z2 vs z3 sanity check) | 6.35      | 6.24     | 6.85        | 6.79   | 5.51        | 92.33%    |
+
+However it does appear to have an extra overtrained layer at the same 2e-5 LR:
+```
+❯ time ./weightwatcher-test.py  cosine
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:05<00:00,  1.39s/it]
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:14<00:00,  3.70s/it]
+     layer_id    name         D     M      N    Q  ...    sv_max        sv_min       warning  weak_rank_loss      xmax      xmin
+0           6  Linear  0.029890  4096   4096  1.0  ...  0.104421  1.724764e-07  over-trained             638  0.010904  0.000056
+1           7  Linear  0.022243  1024   4096  4.0  ...  0.088869  1.663085e-03  over-trained               0  0.007898  0.000025
+2           8  Linear  0.025984  1024   4096  4.0  ...  0.234388  5.169567e-03                             0  0.054938  0.002643
+3           9  Linear  0.018631  4096   4096  1.0  ...  0.229019  1.034630e-06                           604  0.052450  0.000370
+4          12  Linear  0.023533  4096  14336  3.5  ...  0.207224  4.001806e-03                             0  0.042942  0.002954
+..        ...     ...       ...   ...    ...  ...  ...       ...           ...           ...             ...       ...       ...
+219       442  Linear  0.024065  1024   4096  4.0  ...  0.045678  1.610589e-03                             0  0.002087  0.000231
+220       443  Linear  0.018396  4096   4096  1.0  ...  0.154161  5.432066e-07                           525  0.023766  0.000590
+221       446  Linear  0.019878  4096  14336  3.5  ...  0.221406  5.744154e-03                             0  0.049021  0.000766
+222       447  Linear  0.014682  4096  14336  3.5  ...  0.200657  4.337746e-03                             0  0.040263  0.000738
+223       448  Linear  0.022711  4096  14336  3.5  ...  0.127307  4.126957e-03                             0  0.016207  0.001178
+```
+
+# Learning Rate
+
+Higher learning rates lead to overtraining and significantly worse performance:
+
+| Model                                             | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| ------------------------------------------------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
+| shisa-ai/shisa-v1-llama3-8b                       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| shisa-v1-llama3-8b.lr-2e5 (z2 vs z3 sanity check) | 6.35      | 6.24     | 6.85        | 6.79   | 5.51        | 92.33%    |
+| shisa-v1-llama3-8b.lr-5e5                         | 5.73      | 6.28     | 6.45        | 5.37   | 4.81        | 90.93%    |
+| shisa-v1-llama3-8b.lr-2e4                         | 3.97      | 4.60     | 4.54        | 3.33   | 3.42        | 92.42%    |
+
+
+## Overtraining
+We use [weightwatcher](https://github.com/CalculatedContent/WeightWatcher) to check for overtraining:
+It takes 7.5min to check each model
+### 2e5
+Only Layer 1 reported as overtrained, probably fine
+```
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:06<00:00,  1.57s/it]
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:12<00:00,  3.04s/it]
+     layer_id    name         D     M      N    Q  ...    sv_max        sv_min       warning  weak_rank_loss      xmax      xmin
+0           6  Linear  0.030849  4096   4096  1.0  ...  0.130072  1.073654e-06                           578  0.016919  0.000630
+1           7  Linear  0.025616  1024   4096  4.0  ...  0.182126  2.062644e-03  over-trained               0  0.033170  0.000028
+2           8  Linear  0.026332  1024   4096  4.0  ...  0.467440  7.048782e-03                             0  0.218500  0.007248
+3           9  Linear  0.016025  4096   4096  1.0  ...  0.216363  1.053039e-06                           528  0.046813  0.000500
+4          12  Linear  0.022910  4096  14336  3.5  ...  0.221618  4.258131e-03                             0  0.049115  0.004155
+..        ...     ...       ...   ...    ...  ...  ...       ...           ...           ...             ...       ...       ...
+219       442  Linear  0.024850  1024   4096  4.0  ...  0.042970  1.697068e-03                             0  0.001846  0.000133
+220       443  Linear  0.017444  4096   4096  1.0  ...  0.153953  3.677474e-07                           539  0.023701  0.000452
+221       446  Linear  0.021510  4096  14336  3.5  ...  0.226167  5.728432e-03                             0  0.051151  0.000816
+222       447  Linear  0.016710  4096  14336  3.5  ...  0.194149  4.169066e-03                             0  0.037694  0.000689
+223       448  Linear  0.023980  4096  14336  3.5  ...  0.125751  4.085249e-03                             0  0.015813  0.000940
+
+[224 rows x 32 columns]
+```
+### 5e5
+Hmm, going above 2e5 probably not great then...
+```
+Loading checkpoint shards: 100%|███████████████████████████| 4/4 [00:14<00:00,  3.64s/it]
+Loading checkpoint shards: 100%|███████████████████████████| 4/4 [00:14<00:00,  3.64s/it]
+     layer_id    name         D     M  ...       warning  weak_rank_loss      xmax      xmin
+0           6  Linear  0.021188  4096  ...  over-trained             400  0.310074  0.002170
+1           7  Linear  0.021189  1024  ...  over-trained               0  0.367187  0.000962
+2           8  Linear  0.022390  1024  ...                             0  2.395518  0.040839
+3           9  Linear  0.023323  4096  ...                           283  0.311769  0.001525
+4          12  Linear  0.016214  4096  ...                             0  0.169349  0.011472
+..        ...     ...       ...   ...  ...           ...             ...       ...       ...
+219       442  Linear  0.022220  1024  ...                             0  0.009522  0.000528
+220       443  Linear  0.026676  4096  ...                           321  0.025062  0.002181
+221       446  Linear  0.010694  4096  ...                             0  0.270659  0.005383
+222       447  Linear  0.011293  4096  ...                             0  0.168500  0.004956
+223       448  Linear  0.015580  4096  ...                             0  0.061455  0.003395
+
+[224 rows x 32 columns]
+```
+### 2e4
+Overtrained first layers (tokenizer, embeddings)? Bad...
+```
+     layer_id    name         D     M      N    Q  ...     sv_max        sv_min       warning  weak_rank_loss        xmax      xmin
+0           6  Linear  0.013213  4096   4096  1.0  ...   3.011812  1.290271e-06  over-trained             163    9.071012  0.012056
+1           7  Linear  0.024259  1024   4096  4.0  ...   2.511488  1.120683e-02  over-trained               0    6.307574  0.012893
+2           8  Linear  0.019305  1024   4096  4.0  ...  14.409534  6.940736e-02                             0  207.634689  1.192107
+3           9  Linear  0.013944  4096   4096  1.0  ...   2.067633  5.635945e-07  over-trained             111    4.275106  0.007458
+4          12  Linear  0.022131  4096  14336  3.5  ...   3.765748  2.967353e-02                             0   14.180860  0.036077
+..        ...     ...       ...   ...    ...  ...  ...        ...           ...           ...             ...         ...       ...
+219       442  Linear  0.016429  1024   4096  4.0  ...   0.574417  6.595666e-03                             0    0.329955  0.006672
+220       443  Linear  0.016752  4096   4096  1.0  ...   1.461205  5.383292e-06                           102    2.135120  0.032998
+221       446  Linear  0.017464  4096  14336  3.5  ...   2.367736  1.923230e-02                             0    5.606175  0.114892
+222       447  Linear  0.019202  4096  14336  3.5  ...   1.835397  1.722048e-02                             0    3.368680  0.110857
+223       448  Linear  0.019008  4096  14336  3.5  ...   1.321195  1.790404e-02                             0    1.745558  0.061064
+```
