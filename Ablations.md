@@ -226,3 +226,16 @@ Overtrained first layers (tokenizer, embeddings)? Bad...
 222       447  Linear  0.019202  4096  14336  3.5  ...   1.835397  1.722048e-02                             0    3.368680  0.110857
 223       448  Linear  0.019008  4096  14336  3.5  ...   1.321195  1.790404e-02                             0    1.745558  0.061064
 ```
+
+# ShareGPT Dataset (1K)
+We use [NTQAI/sharegpt-clean-ja](https://huggingface.co/datasets/NTQAI/sharegpt-clean-ja) which is a small (~1000 sample) dataset that is unreasonably effective in fine-tuning JA performance. We also further filter (~13% removal) this with a combination of manual review and subsequently developed heuristics with [kinokokoro/sharegpt_filtered](https://huggingface.co/datasets/kinokokoro/sharegpt_filtered) and run several combinations: 
+
+| Model                                    | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+|------------------------------------------|-----------|----------|-------------|--------|-------------|-----------|
+| shisa-v1-llama3-8b.lr-2e5 (default)      | 6.33      | 6.51     | 6.66        | 6.68   | 5.48        | 91.51%    |
+| shisa-v1.llama3-8b.sharegpt_original     | 6.01      | 6.30     | 5.55        | 6.44   | 5.76        |  92.78%   |
+| shisa-v1.llama3-8b.sharegpt_filtered     | 6.06      | 6.44     | 5.90        | 6.03   | 5.88        |  89.81%   |
+| shisa-v1.llama3-8b.sharegpt_filtered_mix | 6.27      | 6.36     | 7.02        | 6.51   | 5.20        |  91.84%   |
+| shisa-v1.llama3-8b.sharegpt_filtered_appended | 5.95  | 6.52    | 5.60        | 6.11   | 5.56        |  92.75%   |
+* Despite being smaller, 946 vs 1085 samples, performance marginally improved on the filtered version for every single benchmark
+* Performance was neglible-to-slightly reduced when mixed into our original dataset, and had a distinct negative effect when run as a second stage.
