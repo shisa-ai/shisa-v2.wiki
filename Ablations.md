@@ -146,14 +146,25 @@ Loading checkpoint shards: 100%|████████████████
 
 # Learning Rate
 
-Higher learning rates lead to overtraining and significantly worse performance:
+Higher learning rates lead to overtraining and significantly worse performance.
+(Average of two runs for each model to see where margin of error is):
 
 | Model                                             | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
 | ------------------------------------------------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
-| shisa-ai/shisa-v1-llama3-8b                       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
-| shisa-v1-llama3-8b.lr-2e5 (z2 vs z3 sanity check) | 6.35      | 6.24     | 6.85        | 6.79   | 5.51        | 92.33%    |
-| shisa-v1-llama3-8b.lr-5e5                         | 5.73      | 6.28     | 6.45        | 5.37   | 4.81        | 90.93%    |
 | shisa-v1-llama3-8b.lr-2e4                         | 3.97      | 4.60     | 4.54        | 3.33   | 3.42        | 92.42%    |
+| shisa-v1-llama3-8b.lr-5e5                         | 5.73      | 6.28     | 6.45        | 5.37   | 4.81        | 90.93%    |
+| shisa-v1-llama3-8b.lr-2e5 (default)               | 6.33      | 6.51     | 6.66        | 6.68   | 5.48        | 91.51%    |
+| shisa-v1-llama3-8b.lr-8e6 (neftune)               | 6.59      | 6.67     | 6.95        | 7.05   | 5.68        | 91.30%    |
+| shisa-v1-llama3-8b.lr-5e6 (neftune)               | 6.42      | 6.67     | 6.76        | 7.15   | 5.45        | 91.56%    |
+| shisa-v1-llama3-8b.lr-2e6 (neftune)               | 6.31      | 6.26     | 6.88        | 6.73   | 5.38        | 92.00%    |
+
+Does this hold for 70b? Yes, it does:
+
+| Model                         | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+|-------------------------------|-----------|----------|-------------|--------|-------------|-----------|
+| shisa-ai/shisa-v1-llama3-70b  | 7.17      | 7.16     | 7.45        | 7.98   | 6.09        | 91.55%    |
+| shisa-ai/shisa-v1-llama3-70b.8e6 (neftune) | 7.30    | 7.34     | 7.67        | 8.15   | 6.04        | 91.71%    |
+
 
 
 ## Overtraining
