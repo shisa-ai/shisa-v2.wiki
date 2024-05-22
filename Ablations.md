@@ -237,5 +237,6 @@ We use [NTQAI/sharegpt-clean-ja](https://huggingface.co/datasets/NTQAI/sharegpt-
 | shisa-v1.llama3-8b.sharegpt_filtered     | 6.06      | 6.44     | 5.90        | 6.03   | 5.88        |  89.81%   |
 | shisa-v1.llama3-8b.sharegpt_filtered_mix | 6.27      | 6.36     | 7.02        | 6.51   | 5.20        |  91.84%   |
 | shisa-v1.llama3-8b.sharegpt_filtered_appended | 5.95  | 6.52    | 5.60        | 6.11   | 5.56        |  92.75%   |
+* Training at 2e-5
 * Despite being smaller, 946 vs 1085 samples, performance marginally improved on the filtered version for every single benchmark
 * Performance was neglible-to-slightly reduced when mixed into our original dataset, and had a distinct negative effect when run as a second stage.
