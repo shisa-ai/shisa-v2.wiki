@@ -6,14 +6,15 @@ All training logs are available here: https://wandb.ai/augmxnt/shisa-v2
 ## Candidates
 Here are the models we are testing as candidates for our base model.
 
-| License    | Model Name               | Type            | Small (B) | Biggest (B) | Act (B) | Context (K) | Tokenizer | JA Char/Tok | EN Char/Tok | FFT Memory   |
-|:-----------|:-------------------------|:----------------|----------:|------------:|--------:|------------:|----------:|------------:|------------:|:-------------|
-| Gemma      | Gemma 1.1 (IT)           | Instruct        |       2.5 |         8.5 |     8.5 |           8 |    256000 |        1.85 |        4.47 | 2 x 80GB     |
-| Apache 2.0 | Swallow-MX-8x7b-NVE-v0.1 | Instruct+JA CPT |        47 |          47 |      13 |          32 |     32000 |        0.95 |        4.01 | 8 x 80GB     |
-| Llama 3    | Llama 3 Instruct         | Instruct        |         8 |          70 |      70 |           8 |    128000 |        1.45 |        4.59 | 16 x 80GB    |
-| Apache 2.0 | Yi 1.5 Chat              | Instruct        |         6 |          34 |      34 |           4 |     64000 |        0.83 |        4.19 | 4 x 80GB     |
-* We eliminated Jamba and DBRX early on - while Apache 2.0 is preferred, they're combinations of tokenizer, difficulty in training, relative performance, and in DBRX's case, extreme size made them unsuitable. I really like the idea of Jamba and other alternative architectures (Mamba, RWKV, etc) from a practical perspective, they're all a bit underbaked/immature atm
-* One of the goals was to be able to have a base model Family where we could release a smaller and larger strong model. Yi 1.5 is ideal with a 6B, 9B, and 34B, and Llama 3 (8B, 70B) works well. Gemma has a 2.5B and 8.5B and a Gemma 2 27B coming in June which potentially could work. Swallow MX is a bit of an outlier, but I wanted to see if it's 100B JA token CPT gave it a noticeable advantage or not over the other models
+| License    | Model Name                                                                                | Type            | Small (B) | Biggest (B) | Act (B) | Ablation (B) | Context (K) | Tokenizer | JA Char/Tok | EN Char/Tok | FFT Memory |
+| :--------- | :---------------------------------------------------------------------------------------- | :-------------- | --------: | ----------: | ------: | -----------: | ----------: | --------: | ----------: | ----------: | :--------- |
+| Gemma      | Gemma 1.1 (IT)                                                                            | Instruct        |       2.5 |         8.5 |     8.5 |          8.5 |           8 |    256000 |        1.85 |        4.47 | 2 x 80GB   |
+| Llama 3    | Llama 3 Instruct                                                                          | Instruct        |         8 |          70 |      70 |            8 |           8 |    128000 |        1.45 |        4.59 | 16 x 80GB  |
+| MIT        | [Phi-3-Medium-128K-Instruct](https://huggingface.co/microsoft/Phi-3-medium-128k-instruct) | Instruct        |       3.8 |         14B |     14B |            7 |         128 |     32064 |        0.88 |        3.86 | 8 x 80GB   |
+| Apache 2.0 | Swallow-MX-8x7b-NVE-v0.1                                                                  | Instruct+JA CPT |        47 |          47 |      13 |          N/A |          32 |     32000 |        0.95 |        4.01 | 8 x 80GB   |
+| Apache 2.0 | Yi 1.5 Chat                                                                               | Instruct        |         6 |          34 |      34 |            9 |           4 |     64000 |        0.83 |        4.19 | 4 x 80GB   |
+* We eliminated Jamba and DBRX early on - while Apache 2.0 is preferred, their combinations of tokenizer, difficulty in training, relative performance, and in DBRX's case, extreme size made them unsuitable. I really like the idea of Jamba and other alternative architectures (Mamba, RWKV, etc) from a practical perspective, they're all a bit underbaked/immature atm
+* One of the goals was to be able to have a base model Family where we could release a smaller and larger strong model (or at least have a smaller model for doing ablations. Yi 1.5 is ideal with a 6B, 9B, and 34B, and Llama 3 (8B, 70B) works well. Gemma has a 2.5B and 8.5B and a Gemma 2 27B coming in June which potentially could work. Swallow MX is a bit of an outlier, but I wanted to see if it's 100B JA token CPT gave it a noticeable advantage or not over the other models (spoiler: it doesn't seem to)
 
 ## Results
 We'll use Llama 3 as our base:
@@ -22,21 +23,25 @@ We'll use Llama 3 as our base:
 * Efficient tuning
 * Small (8B) and Large (70B) model
 * Relatively efficient tokenizer (1.4 is not bad)
-* Pretty decent built in JA (no additional pre-training necessary)
+* While the instruction tune has been strongly RL'd not to output Japanese, it actuall has a decent built-in understanding of JA (and no additional pre-training necessary to get very strong results - 70B edges out gpt-3.5-turbo in our tests)
 
-| Model                           | Time H | Nodes | DeepSpeed  | Work GB | Final GB | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
-|---------------------------------|--------|-------|------------|---------|----------|-----------|----------|-------------|--------|-------------|-----------|
-| shisa-ai/shisa-v1-llama3-70b    | 7.1    | 2     | zero3_bf16 | 1800    | 133      | 7.17      | 7.16     | 7.45        | 7.98   | 6.09        | 91.55%    |
-| shisa-ai/shisa-v1-llama3-8b     | 7.2    | 1     | zero2      | 400     | 15       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
-| shisa-ai/shisa-v1-swallow-13a47b| 11.2   | 1     | zero3_bf16 | 1500    | 88       | 6.17      | 6.48     | 6.07        | 7.11   | 5.03        | 85.95%    |
-| augmxnt/shisa-gamma-7b-v1       |        |       |            |         | 14       | 5.82      | 5.96     | 5.02        | 6.85   | 5.47        | 91.49%    |
-| shisa-ai/shisa-v1-gemma-7b      | 8.4    | 1     | zero2      | 400     | 16       | 5.64      | 6.50     | 5.42        | 5.10   | 5.55        | 90.72%    |
-| shisa-ai/shisa-v1-yi1.5-9b      | 12.8   | 1     | zero2      | 450     | 17       | 4.63      | 5.98     | 4.28        | 3.26   | 5.00        | 90.86%    |
+| Model                                                                                              | Time H                                                           | Nodes | DeepSpeed  | Work GB | Final GB | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----- | ---------- | ------- | -------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
+| [shisa-ai/shisa-v1-llama3-70b](https://huggingface.co/shisa-ai/shisa-v1-llama3-70b) (8e-6)         | [7.1](https://wandb.ai/augmxnt/shisa-v2/runs/e8p9chxi)           | 2     | zero3_bf16 | 1800    | 133      | 7.30      | 7.34     | 7.67        | 8.15   | 6.04        | 91.71%    |
+| [shisa-ai/shisa-v1-llama3-70b.2e5](https://huggingface.co/shisa-ai/shisa-v1-llama3-70b.2e5) (2e-5) | [7.1](https://wandb.ai/augmxnt/shisa-v2/runs/5ywxrrt6)           | 2     | zero3_bf16 | 1800    | 133      | 7.17      | 7.16     | 7.45        | 7.98   | 6.09        | 91.55%    |
+| [shisa-ai/shisa-v1-llama3-8b](https://huggingface.co/shisa-ai/shisa-v1-llama3-8b) (8e-6)           | [1.6](https://wandb.ai/augmxnt/shisa-v2/runs/i2y0l39o)           | 1     | zero3_bf16 | 200     | 15       | 6.59      | 6.67     | 6.95        | 7.05   | 5.68        | 91.30%    |
+| [shisa-ai/shisa-v1-llama3-8b.2e5](https://huggingface.co/shisa-ai/shisa-v1-llama3-8b.2e5)          | [7.2](https://wandb.ai/augmxnt/shisa-v2/runs/jrx6qp7l)           | 1     | zero2      | 400     | 15       | 6.29      | 6.62     | 6.41        | 7.05   | 5.07        | 91.08%    |
+| [shisa-ai/shisa-v1-swallow-13a47b](https://huggingface.co/shisa-ai/shisa-v1-swallowmx-13a47b)      | [11.2](https://wandb.ai/augmxnt/shisa-v2/runs/d03xz2l3/overview) | 1     | zero3_bf16 | 1500    | 88       | 6.17      | 6.48     | 6.07        | 7.11   | 5.03        | 85.95%    |
+| augmxnt/shisa-gamma-7b-v1                                                                          |                                                                  |       |            |         | 14       | 5.82      | 5.96     | 5.02        | 6.85   | 5.47        | 91.49%    |
+| [shisa-ai/shisa-v1-phi3-14b](https://huggingface.co/shisa-ai/shisa-v1-phi3-14b)^                   | [15.2](https://wandb.ai/augmxnt/shisa-v2/runs/zgdmvgd4)          | 1     | zero3_bf16 |         |          | 5.77      | 6.28     | 5.26        | 6.55   | 5.01        | 93.69%    |
+| [shisa-ai/shisa-v1-gemma-8b](https://huggingface.co/shisa-ai/shisa-v1-gemma-8b)^                   | [8.4](https://wandb.ai/augmxnt/shisa-v2/runs/lzztl49t)           | 1     | zero2      | 400     | 16       | 5.64      | 6.50     | 5.42        | 5.10   | 5.55        | 90.72%    |
+| [shisa-ai/shisa-v1-yi1.5-9b](https://huggingface.co/shisa-ai/shisa-v1-yi1.5-9b)                    | [12.8](https://wandb.ai/augmxnt/shisa-v2/runs/q7tzg5mv)          | 1     | zero2      | 450     | 17       | 4.63      | 5.98     | 4.28        | 3.26   | 5.00        | 90.86%    |
 * For these models, we are working on top of the instruction tuned versions with their native chat templates (except for Gemma, as there's not support built into Axolotl and I was being a bit lazy
 * shisa-gamma-7b-v1 is included for reference. It uses [japanese-stablelm-base-gamma-7b](https://huggingface.co/stabilityai/japanese-stablelm-base-gamma-7b) (Mistral + 100B JA token CPT) as a base.
 * All these scores were generated via vLLM with the following sampling parameters: `temperature: 0.2`, `min_p: 0.1`, `frequency_penalty: 0.5` - frequency penalty was used because repetition penalty is not available via vLLM's OpenAI compatible endpoint. fp of 0.0, 0.5, 0.8 were tested with JA MT-Bench, and the score and a quick spot check of the output was used to decide which to use.
 * shisa-v1-llama3-70b's average score of 7.17 matches gpt-3.5-turbo, which is a nice milestone
-* Yi 1.5 and Gemma underperformed the old gamma tune, and while Swallow MX was a slight bump up, it scored below Llama 3 8B. Considering that Llama 3 also has a 70B, that makes it the best choice to use as the base model
+* Yi 1.5, Gemma and Phi3 underperformed the old gamma tune, and while Swallow MX was a slight bump up, it scored below Llama 3 8B. Considering that Llama 3 also has a 70B, that makes it the best choice to use as the base model
+* ^ Note Gemma and Phi3 are disadvantaged as they train the Instruct base models with ChatML (but use their own chat template format) - they would definitely perform better if patched to their respective formats. That being said, they're probably not great fits anyway. Phi 3 since it maxes out at 14B, has a super inefficient tokenizer for JA, and Gemma having similar size limitations, even with a better tokenizer. Maybe the Gemma 2 might be better? 
 
 # Sampling
 Using Shaberi, we compare `shisa-v1-llama3-8b` w/ some sampling comparisons with JA MT-Bench:
@@ -170,7 +175,7 @@ Does this hold for 70b? Yes, it does:
 ## Overtraining
 We use [weightwatcher](https://github.com/CalculatedContent/WeightWatcher) to check for overtraining:
 It takes 7.5min to check each model
-### 2e5
+### llama3-8b.2e5
 Only Layer 1 reported as overtrained, probably fine
 ```
 Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████| 4/4 [00:06<00:00,  1.57s/it]
@@ -190,7 +195,7 @@ Loading checkpoint shards: 100%|████████████████
 
 [224 rows x 32 columns]
 ```
-### 5e5
+### llama3-8b.5e5
 Hmm, going above 2e5 probably not great then...
 ```
 Loading checkpoint shards: 100%|███████████████████████████| 4/4 [00:14<00:00,  3.64s/it]
@@ -210,7 +215,7 @@ Loading checkpoint shards: 100%|████████████████
 
 [224 rows x 32 columns]
 ```
-### 2e4
+### llama3-8b.2e4
 Overtrained first layers (tokenizer, embeddings)? Bad...
 ```
      layer_id    name         D     M      N    Q  ...     sv_max        sv_min       warning  weak_rank_loss        xmax      xmin
@@ -225,6 +230,26 @@ Overtrained first layers (tokenizer, embeddings)? Bad...
 221       446  Linear  0.017464  4096  14336  3.5  ...   2.367736  1.923230e-02                             0    5.606175  0.114892
 222       447  Linear  0.019202  4096  14336  3.5  ...   1.835397  1.722048e-02                             0    3.368680  0.110857
 223       448  Linear  0.019008  4096  14336  3.5  ...   1.321195  1.790404e-02                             0    1.745558  0.061064
+```
+### llama3-70b.8e6
+So, interestingly multiple  overtrained layers reported at 8e6... 8e6 outperforms the 2e5, but do we go even lower for the 70B? We will need to do some training and testing...
+```
+Loading checkpoint shards: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 30/30 [04:12<00:00,  8.42s/it]
+Loading checkpoint shards: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 30/30 [02:04<00:00,  4.16s/it]
+     layer_id    name         D     M      N    Q  ...    sv_max        sv_min       warning  weak_rank_loss      xmax      xmin
+0           6  Linear  0.023810  8192   8192  1.0  ...  0.263261  2.542470e-11  over-trained            5323  0.069306  0.000029
+1           7  Linear  0.019269  1024   8192  8.0  ...  0.225694  4.597181e-04  over-trained             230  0.050938  0.000014
+2           8  Linear  0.044991  1024   8192  8.0  ...  1.338392  6.622697e-02                             0  1.791293  0.081263
+3           9  Linear  0.011826  8192   8192  1.0  ...  0.863565  3.819978e-07  over-trained            1380  0.745745  0.001589
+4          12  Linear  0.037999  8192  28672  3.5  ...  0.774485  9.917608e-04  over-trained               1  0.599826  0.004157
+..        ...     ...       ...   ...    ...  ...  ...       ...           ...           ...             ...       ...       ...
+555      1114  Linear  0.012355  1024   8192  8.0  ...  0.166618  4.594674e-03                             0  0.027762  0.000582
+556      1115  Linear  0.015263  8192   8192  1.0  ...  0.270141  2.372729e-06                           872  0.072976  0.004293
+557      1118  Linear  0.012766  8192  28672  3.5  ...  0.936817  4.629875e-03                             0  0.877627  0.010811
+558      1119  Linear  0.014117  8192  28672  3.5  ...  0.838804  4.465151e-03                             0  0.703592  0.011091
+559      1120  Linear  0.026549  8192  28672  3.5  ...  0.532610  7.429618e-03                             0  0.283673  0.008565
+
+[560 rows x 32 columns]
 ```
 
 # ShareGPT Dataset (1K)
