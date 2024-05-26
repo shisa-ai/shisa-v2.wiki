@@ -265,3 +265,10 @@ We use [NTQAI/sharegpt-clean-ja](https://huggingface.co/datasets/NTQAI/sharegpt-
 * Training at 2e-5
 * Despite being smaller, 946 vs 1085 samples, performance marginally improved on the filtered version for every single benchmark
 * Performance was neglible-to-slightly reduced when mixed into our original dataset, and had a distinct negative effect when run as a second stage.
+
+# Optimizer
+I didn't test optimizers, but someone else tested 8-bit vs 32-bit Adam and found basically no difference: https://wandb.ai/nbroad/feedback-prize/reports/8-bit-Adam-vs-32-bit-Adam--VmlldzoxNDQ5Nzg3
+
+Paged optimizers are implemented by bitsandbytes and use Nvidia Unified Memory to allow CPU loading if necessary: https://github.com/TimDettmers/bitsandbytes/issues/962#issuecomment-1894348159
+
+For all my runs I use `paged_adamw_8bit` - it may be worth exploring [Sophia](https://github.com/Liuhong99/Sophia) at some point, but maybe hard to impossible due to extra memory usage (my 70B FFT *just* fits in 16 x H100.
