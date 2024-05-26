@@ -271,4 +271,6 @@ I didn't test optimizers, but someone else tested 8-bit vs 32-bit Adam and found
 
 Paged optimizers are implemented by bitsandbytes and use Nvidia Unified Memory to allow CPU loading if necessary: https://github.com/TimDettmers/bitsandbytes/issues/962#issuecomment-1894348159
 
+For more docs on 8-bit/paging: https://huggingface.co/docs/bitsandbytes/main/en/explanations/optimizers
+
 For all my runs I use `paged_adamw_8bit` - it may be worth exploring [Sophia](https://github.com/Liuhong99/Sophia) at some point, but maybe hard to impossible due to extra memory usage (my 70B FFT *just* fits in 16 x H100.
