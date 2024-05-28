@@ -23,6 +23,9 @@ Along the same lines, we seek to find a model where we can get good performance 
 * https://www.fast.ai/posts/2023-09-04-learning-jumps/
 See also:
 * https://arxiv.org/pdf/2403.08763
+* https://arxiv.org/pdf/2404.17790
 
 # Ablations
-While there are a lot of questions I'd like answered, the biggest one in terms of training order is whether paired (EN+JA) training will lead to better downstream performance than randomized/mixed training on the same dataset. We will need some sufficiently big dual translation datasets to test on and to see...
+While there are a lot of questions I'd like answered, the biggest one in terms of training order is whether paired (EN+JA) training will lead to better downstream performance (due to promoting cross-lingual transfer) than randomized/mixed training on the same dataset. We will need some sufficiently big dual translation datasets to test on and to see if it matters for fine tuning (Swallow tested parallel corpus for pretraining)
+* https://arxiv.org/pdf/2404.17790 "Therefore, no evidence was obtained that the parallel corpus promotes cross-lingual transfer and improves
+abilities other than translation"
