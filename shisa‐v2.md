@@ -13,7 +13,9 @@ What we need to build:
 * ChatArena
 
 # Tokenizer
-For shisa-v1 we made a [very efficient tokenizer extension](https://github.com/AUGMXNT/shisa/wiki/Tokenizer-Efficiency), but it was a bit underbaked. A paper published in Feb 2024 which did analysis on extending/swapping tokenizer. Their conclusion was that for modern (1.5B & 7B parameter models tests), 50B or more tokens of additional training was required to recover performance vs the native tokenizer. It's a bit unclear how this applies to extension with pre-averaged values (using FVT ablation performs significantly better but isn't shown), but ideally we can pick a good-enough tokenizer and skip tokenizer extension (and the required extensive continued pre-train)
+For shisa-v1 we made a [very efficient tokenizer extension](https://github.com/AUGMXNT/shisa/wiki/Tokenizer-Efficiency), but it was a bit underbaked. A paper published in Feb 2024 which did analysis on extending/swapping tokenizer. Their conclusion was that for modern (1.5B & 7B parameter models tests), 50B or more tokens of additional training was required to recover performance vs the native tokenizer. It's a bit unclear how this applies to extension with pre-averaged values (using FVT ablation performs significantly better but isn't shown), but ideally we can pick a good-enough tokenizer and skip tokenizer extension (and the required extensive continued pre-train).
+
+If we did do tokenizer switching, look into Zero-Shot Tokenizer Transfer (ZeTT): https://github.com/bminixhofer/zett
 
 # Pre-Training
 Along the same lines, we seek to find a model where we can get good performance skipping extensive (billions of tokens) of continued pre-train entirely. This approach will have use fine-tuning many base model candidates on a known dataset (eg, the shisa-v1 set) and evaluating performance. One thing we can look into is combining some CPT with our fine-tuning dataset:
