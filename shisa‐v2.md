@@ -19,6 +19,8 @@ For shisa-v1 we made a [very efficient tokenizer extension](https://github.com/A
 Along the same lines, we seek to find a model where we can get good performance skipping extensive (billions of tokens) of continued pre-train entirely. This approach will have use fine-tuning many base model candidates on a known dataset (eg, the shisa-v1 set) and evaluating performance. One thing we can look into is combining some CPT with our fine-tuning dataset:
 * https://www.latent.space/p/fastai
 * https://www.fast.ai/posts/2023-09-04-learning-jumps/
+See also:
+* https://arxiv.org/pdf/2403.08763
 
 # Ablations
 While there are a lot of questions I'd like answered, the biggest one in terms of training order is whether paired (EN+JA) training will lead to better downstream performance than randomized/mixed training on the same dataset. We will need some sufficiently big dual translation datasets to test on and to see...
