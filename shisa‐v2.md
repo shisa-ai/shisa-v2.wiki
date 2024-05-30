@@ -14,6 +14,8 @@ What we need to build:
 
 # Tokenizer
 For shisa-v1 we made a [very efficient tokenizer extension](https://github.com/AUGMXNT/shisa/wiki/Tokenizer-Efficiency), but it was a bit underbaked. A paper published in Feb 2024 which did analysis on extending/swapping tokenizer. Their conclusion was that for modern (1.5B & 7B parameter models tests), 50B or more tokens of additional training was required to recover performance vs the native tokenizer. It's a bit unclear how this applies to extension with pre-averaged values (using FVT ablation performs significantly better but isn't shown), but ideally we can pick a good-enough tokenizer and skip tokenizer extension (and the required extensive continued pre-train).
+* https://arxiv.org/pdf/2402.01035
+* See also: https://arxiv.org/pdf/2401.01055
 
 If we did do tokenizer switching, look into Zero-Shot Tokenizer Transfer (ZeTT): https://github.com/bminixhofer/zett
 
