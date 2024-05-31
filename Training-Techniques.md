@@ -38,3 +38,6 @@ Methods and tools for efficient training on a single GPU
 
 Multiple GPUs and parallelism
 * https://huggingface.co/docs/transformers/main/en/perf_train_gpu_many
+
+DeepSpeed:
+* https://huggingface.co/docs/transformers/main/en/deepspeed
