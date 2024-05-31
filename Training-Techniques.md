@@ -15,6 +15,8 @@ https://arxiv.org/abs/2405.19320
 Xwin-LM: Strong and Scalable Alignment Practice for LLMs
 https://huggingface.co/papers/2405.20335
 
+Self-Exploring Language Models: Active Preference Elicitation for Online Alignment
+https://huggingface.co/papers/2405.19332
 
 
 # PEFT
