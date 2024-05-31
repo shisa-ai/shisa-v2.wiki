@@ -14,7 +14,7 @@ MoRA
 LISA
 
 
-# Paramaters
+# Real World Testing
 
 ## Batch Size
 For efficiency, a larger batch size is better, but larger batch sizes can lead to poorer training results: https://medium.com/mini-distill/effect-of-batch-size-on-training-dynamics-21c14f7a716e
@@ -28,3 +28,7 @@ In practice, as we are typically memory limited for our tunes, we don't have to 
 * https://www.reddit.com/r/MachineLearning/comments/wxvlcc/d_does_gradient_accumulation_achieve_anything/
 
 * https://ai.stackexchange.com/questions/21972/what-is-the-relationship-between-gradient-accumulation-and-batch-size
+
+## Benchmarks
+Testing speed and loss for FP16, BF16, TF32 and for Gradient Accumulation steps:
+* https://github.com/huggingface/transformers/issues/15026
