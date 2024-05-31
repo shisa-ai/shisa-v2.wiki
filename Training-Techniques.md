@@ -12,3 +12,19 @@ We aim to have enough access to compute (2 x H100/A100-80) nodes to be able to d
 MoRA
 
 LISA
+
+
+# Paramaters
+
+## Batch Size
+For efficiency, a larger batch size is better, but larger batch sizes can lead to poorer training results: https://medium.com/mini-distill/effect-of-batch-size-on-training-dynamics-21c14f7a716e
+
+In practice, as we are typically memory limited for our tunes, we don't have to worry about our batch sizes getting too big. Aiming for 64 global batch size is probably fine. (see also gradient accumulation)
+
+* https://lightning.ai/blog/gradient-accumulation/
+
+* https://discuss.huggingface.co/t/batch-size-vs-gradient-accumulation/5260
+
+* https://www.reddit.com/r/MachineLearning/comments/wxvlcc/d_does_gradient_accumulation_achieve_anything/
+
+* https://ai.stackexchange.com/questions/21972/what-is-the-relationship-between-gradient-accumulation-and-batch-size
