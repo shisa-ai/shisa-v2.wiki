@@ -6,6 +6,13 @@ SimPO
 ExPO
 
 
+https://huggingface.co/papers/2405.19107
+DRO, or Direct Reward Optimisation, as a framework and associated algorithms that do not require pairwise preferences.
+
+Value-Incentivized Preference Optimization: A Unified Approach to Online and Offline RLHF
+https://arxiv.org/abs/2405.19320
+
+
 # PEFT
 We aim to have enough access to compute (2 x H100/A100-80) nodes to be able to due full fine tunes, but it'd be interesting to see how performance compares with some of the PEFT tuning techniques.
 
