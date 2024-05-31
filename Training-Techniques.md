@@ -12,6 +12,10 @@ DRO, or Direct Reward Optimisation, as a framework and associated algorithms tha
 Value-Incentivized Preference Optimization: A Unified Approach to Online and Offline RLHF
 https://arxiv.org/abs/2405.19320
 
+Xwin-LM: Strong and Scalable Alignment Practice for LLMs
+https://huggingface.co/papers/2405.20335
+
+
 
 # PEFT
 We aim to have enough access to compute (2 x H100/A100-80) nodes to be able to due full fine tunes, but it'd be interesting to see how performance compares with some of the PEFT tuning techniques.
