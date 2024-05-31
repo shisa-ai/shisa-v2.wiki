@@ -32,3 +32,9 @@ In practice, as we are typically memory limited for our tunes, we don't have to 
 ## Benchmarks
 Testing speed and loss for FP16, BF16, TF32 and for Gradient Accumulation steps:
 * https://github.com/huggingface/transformers/issues/15026
+
+Methods and tools for efficient training on a single GPU
+* https://huggingface.co/docs/transformers/main/en/perf_train_gpu_one
+
+Multiple GPUs and parallelism
+* https://huggingface.co/docs/transformers/main/en/perf_train_gpu_many
