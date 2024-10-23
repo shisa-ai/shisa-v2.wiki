@@ -25,6 +25,8 @@ We'll use Llama 3 as our base:
 * Relatively efficient tokenizer (1.4 is not bad)
 * While the instruction tune has been strongly RL'd not to output Japanese, it actuall has a decent built-in understanding of JA (and no additional pre-training necessary to get very strong results - 70B edges out gpt-3.5-turbo in our tests)
 
+H100 nodes for most of these ablations was provided by [Ubitus](https://ubitus.net/). 
+
 | Model                                                                                              | Time H                                                           | Nodes | DeepSpeed  | Work GB | Final GB | AVG Score | ELYZA100 | JA MT-Bench | Rakuda | Tengu-Bench | JA Char % |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----- | ---------- | ------- | -------- | --------- | -------- | ----------- | ------ | ----------- | --------- |
 | [shisa-ai/shisa-v1-llama3-70b](https://huggingface.co/shisa-ai/shisa-v1-llama3-70b) (8e-6)         | [7.1](https://wandb.ai/augmxnt/shisa-v2/runs/e8p9chxi)           | 2     | zero3_bf16 | 1800    | 133      | 7.30      | 7.34     | 7.67        | 8.15   | 6.04        | 91.71%    |
