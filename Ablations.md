@@ -83,6 +83,14 @@ Lastly, for reference, here's what the Llama 3 70B fine tune looks like:
 | ---------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
 | shisa-ai/shisa-v1-llama3-70b | 7.1    | 2     | zero3_bf16 | 20.94        | 1800    | 133      |
 
+
+## MI300X
+2024-10-23 As part of my testing of a [HotAisle](https://hotaisle.xyz/) 8xMI300X system. I've run a similar axolotl run on a single node. With the extra memory, I swapped from `bsz=1, ga=8` to `bsz=8, ga=1`.
+| Model                               | Time H | Nodes | DeepSpeed  | train samp/s | Work GB | Final GB |
+| ----------------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
+| [mi300x-shisa-llama3.1-8b-v1-dsz2](https://wandb.ai/augmxnt/shisa-v2/runs/8jqlicg3) | 1.9    | 1     | zero2      | 74.94        | 400     | 15       |
+| [mi300x-shisa-llama3.1-8b-v1-dsz3](https://wandb.ai/augmxnt/shisa-v2/runs/u7aqh88l) | 1.8    | 1     | zero3_bf16 | 83.50        | 200     | 15       |
+
 # Weight Decay
 Setting Weight Decay to `0.05` vs `0.0` basically doesn't matter much for our data set.
 
