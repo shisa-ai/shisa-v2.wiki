@@ -85,13 +85,23 @@ Lastly, for reference, here's what the Llama 3 70B fine tune looks like:
 | ---------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
 | shisa-ai/shisa-v1-llama3-70b | 7.1    | 2     | zero3_bf16 | 20.94        | 1800    | 133      |
 
-
 ## MI300X
 2024-10-23 As part of my testing of a [HotAisle](https://hotaisle.xyz/) 8xMI300X system. I've run a similar axolotl run on a single node. With the extra memory, I swapped from `bsz=1, ga=8` to `bsz=8, ga=1`.
 | Model                               | Time H | Nodes | DeepSpeed  | train samp/s | Work GB | Final GB |
 | ----------------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
 | [mi300x-shisa-llama3.1-8b-v1-dsz2](https://wandb.ai/augmxnt/shisa-v2/runs/8jqlicg3) | 1.9    | 1     | zero2      | 74.94        | 400     | 15       |
 | [mi300x-shisa-llama3.1-8b-v1-dsz3](https://wandb.ai/augmxnt/shisa-v2/runs/u7aqh88l) | 1.8    | 1     | zero3_bf16 | 83.50        | 200     | 15       |
+
+When comparing `train_runtime`, the MI300X trails the H100 by about only 9%, which isn't too bad.
+
+
+One nice thing about the MI300X is that thanks to the huge amount of VRAM it can do a FFT of Llama3 70B on a single node:
+
+| Model                        | Time H | Nodes | DeepSpeed  | train samp/s | Work GB | Final GB |
+| ---------------------------- | ------ | ----- | ---------- | ------------ | ------- | -------- |
+| [mi300x-shisa-llama3.1-70b-v1-dsz3](https://wandb.ai/augmxnt/shisa-v2/runs/yst3tny8) | 19.9    | 1     | zero3_bf16 | 7.47        | 1800    | 133      |
+
+While requiring 2 x H100 nodes (16 GPUs), the 70B trains +180% faster. That's with twice the GPUs of course. If we do a more fair GPU-hours comparison, then the H100 still outperforms the MI300X by about 40% (112 H100 hours vs 159 MI300X hours). The MI300X has a theoretical 1307.4 FP16 TFLOPS (5.3TB/s of MBW) vs the H100 SXM's 1979 FP16 Tensor TFLOPS (3.35TB/s of MBW), so the math sort of checks out here. On compute-bound tasks like training, the ratio looks about right (the H100 has 51% more FP16 compute than MI300X, or the MI300X has 34% less than the H100).
 
 # Weight Decay
 Setting Weight Decay to `0.05` vs `0.0` basically doesn't matter much for our data set.
