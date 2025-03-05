@@ -51,7 +51,7 @@ In axolotl, the formatting is Tulu's, and here's how to train:
         - user
     roles_to_train: ["system", "input", "assistant"]
 ```
-
+For `ablation-37` we add `split: train[:50%]` to the config (see: https://github.com/axolotl-ai-cloud/axolotl/discussions/2280)
 
 
 
