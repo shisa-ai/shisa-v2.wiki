@@ -55,6 +55,34 @@ For `ablation-37` we add `split: train[:50%]` to the config (see: https://github
 
 
 
+
+# 2025 Sanity Check: Baseline Test
+
+This is a sanity check using basically the exact same config (ShareGPT config has changed to updated syntax). The only thing that has changed is updated versions of the software (May 2024 vs Feb 2025).
+
+- shisa-v1-llama3-8b
+  - https://huggingface.co/shisa-ai/shisa-v1-llama3-8b
+  - https://wandb.ai/augmxnt/shisa-v2/runs/i2y0l39o
+- ablation-00-baseline-shisa-v2-llama3-8b-lr-8e6
+  - https://huggingface.co/shisa-ai/ablation-00-baseline-shisa-v2-llama3-8b-lr8e6
+  - https://wandb.ai/augmxnt/shisa-v2/runs/4f8nwu8e
+
+Trained from:
+- Llama 3 8B Instruct
+  - https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct
+shisa-v1 og dataset
+  - https://huggingface.co/datasets/augmxnt/ultra-orca-boros-en-ja-v1
+
+## Performance
+On almost every metric, our new ablation performs better using the same hyper-parameters and datasets. I guess there were a lot of under the hood bugs/improvements made between PyTorch, Transformers, TRL, and Axolotl...
+
+| Model            | Overall | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | HumanEval+ |
+|------------------|---------|---------|---------|-----------|-------------|-------------|-----------|--------|------------|
+| ablation-00      | 40.43   | 6.182   | 0.343   | 27.300    | 0.550       | 0.933       | 0.127     | 0.693  | 0.537      |
+| shisa-v1-llama3  | 34.42   | 6.303   | 0.362   | 20.200    | 0.225       | 0.993       | 0.087     | 0.630  | 0.518      |
+- Overall score is +17.5%
+- see https://axolotl-ai-cloud.github.io/axolotl/docs/multipack.html and https://github.com/axolotl-ai-cloud/axolotl/issues/1375
+
 # Extra Notes
 https://github.com/axolotl-ai-cloud/axolotl/blob/main/src/axolotl/utils/data/sft.py
 https://axolotl-ai-cloud.github.io/axolotl/docs/dataset_preprocessing.html
