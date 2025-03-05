@@ -33,4 +33,9 @@ ai2-adapt-dev/numinamath_tir_math_decontaminated
 
 
 # Notes
+https://github.com/axolotl-ai-cloud/axolotl/blob/main/src/axolotl/utils/data/sft.py
 https://axolotl-ai-cloud.github.io/axolotl/docs/dataset_preprocessing.html
+https://github.com/axolotl-ai-cloud/axolotl/issues/1508
+https://github.com/axolotl-ai-cloud/axolotl/issues/735
+https://github.com/axolotl-ai-cloud/axolotl/discussions/2280
+https://github.com/axolotl-ai-cloud/axolotl/issues/735
