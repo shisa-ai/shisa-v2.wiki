@@ -14,7 +14,8 @@ This experiment tests whether the addition of [shisa-ai/shisa-v2-code-math-reaso
 - `ablation-37-rafathenev2.cmrmix` shisa-v1.1-athenev2-filtered + shisa-v2-code-math-reasoning-sft-mix mixed
 - `ablation-38-rafathenv2.cmrmix.fixedlength` - mixed, but 50% of each to approx same training length as `ablation-11`
 
-Sources:
+## Sources
+This dataset is what we're using from the Tulu SFT Mix
 ```
 https://huggingface.co/datasets/shisa-ai/shisa-v2-code-math-reasoning-sft-mix/viewer/default/train?p=2&sql=--+The+SQL+console+is+powered+by+DuckDB+WASM+and+runs+entirely+in+the+browser.%0A--+Get+started+by+typing+a+query+or+selecting+a+view+from+the+options+below.%0ASELECT+DISTINCT%28SOURCE%29+FROM+train%3B&views%5B%5D=train
 -- The SQL console is powered by DuckDB WASM and runs entirely in the browser.
@@ -30,9 +31,31 @@ ai2-adapt-dev/personahub_code_v2_34999
 ai2-adapt-dev/numinamath_tir_math_decontaminated
 ```
 
+In axolotl, the formatting is Tulu's, and here's how to train:
+```
+  - path: shisa-ai/shisa-v2-code-math-reasoning-sft-mix
+    type: chat_template
+    field_messages: conversations
+    message_property_mappings:
+      role: role
+      content: content
+    roles:
+      system:
+        - system
+      assistant:
+        - gpt
+        - model
+        - assistant
+      user:
+        - human
+        - user
+    roles_to_train: ["system", "input", "assistant"]
+```
 
 
-# Notes
+
+
+# Extra Notes
 https://github.com/axolotl-ai-cloud/axolotl/blob/main/src/axolotl/utils/data/sft.py
 https://axolotl-ai-cloud.github.io/axolotl/docs/dataset_preprocessing.html
 https://github.com/axolotl-ai-cloud/axolotl/issues/1508
