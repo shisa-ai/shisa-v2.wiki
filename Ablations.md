@@ -53,10 +53,21 @@ In axolotl, the formatting is Tulu's, and here's how to train:
 ```
 For `ablation-37` we add `split: train[:50%]` to the config (see: https://github.com/axolotl-ai-cloud/axolotl/discussions/2280)
 
+# Llama 3.1 8B vs Tulu 3 8B vs Phi-4 14B
 
+# Overtraining Test (9 Epochs)
 
+# 1epoch bestseq vs reasoning version
 
-# 2025 Sanity Check: Baseline Test
+# Llama 3.1 vs Llama 3
+
+# Liger and Batch Size (Sanity Checks
+- ablation-01
+- ablation-02
+- ablation-03
+- ablation-04
+
+# 2025 Baseline Test (Sanity Check)
 
 This is a sanity check using basically the exact same config (ShareGPT config has changed to updated syntax). The only thing that has changed is updated versions of the software (May 2024 vs Feb 2025).
 
