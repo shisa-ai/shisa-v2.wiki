@@ -1,3 +1,7 @@
+While not all runs are directly linked/documented
+- Ablation final output/configs are published here: https://huggingface.co/shisa-ai
+- Runs/configs are published here: https://wandb.ai/augmxnt/shisa-v2
+
 # Pairwise Ordering
 This experiment tests whether pairwise training improves performance.
 
