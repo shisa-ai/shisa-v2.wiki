@@ -7,6 +7,14 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 - seed=42 pairwise JA-EN
 - seed=42 random pairwise
 
+
+# code-math-reasoning on reasoning
+
+
+# code-math-reasoning input mask
+39
+40
+
 # code-math-reasoning
 This experiment tests whether the addition of [shisa-ai/shisa-v2-code-math-reasoning-sft-mix](https://huggingface.co/datasets/shisa-ai/shisa-v2-code-math-reasoning-sft-mix), a 192.4K EN/JA code/math/reasoning dataset improves our performance.
 - `ablation-11-rafathenev2` is shisa-v1.1-athenev2-filtered
