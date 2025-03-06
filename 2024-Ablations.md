@@ -1,6 +1,8 @@
 We have questions. The only way to answer them is to train more models.
 All training logs are available here: https://wandb.ai/augmxnt/shisa-v2
 
+For latest ablations, see: https://github.com/shisa-ai/shisa-v2/wiki/Ablations
+
 # Base Model
 
 ## Candidates
