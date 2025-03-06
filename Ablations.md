@@ -10,6 +10,16 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 
 # code-math-reasoning on reasoning
 
+# code-math-reasoning English
+We should see a coding improvement if we use only the "good" English code?
+11
+41
+42
+| meta-llama/Meta-Llama-3.1-8B-Instruct                                  | 42.30   | 45.19 | 35.07 | 6.459   | 0.434   | 29.200    | 0.241       | 0.673       | 0.153     | 0.807  | 0.640    |
+
+
+
+
 
 # code-math-reasoning Masking Test
 As a sanity check, we test whether it's better to do input masking: yes it is (this is w/ the flawed CMR mix):
