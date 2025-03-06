@@ -14,15 +14,22 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 # code-math-reasoning Masking Test
 As a sanity check, we test whether it's better to do input masking: yes it is (this is w/ the flawed CMR mix):
 
-Model                                                                       Overall    EN       JA       Shaberi    MixEval    LiveBench    llm-jp-eval    JP RP-Bench    JP IFEval    IFEval    evalplus
----------------------------------------------------------------------       -------    -----    -----    -------    -------    ---------    -----------    -----------    ---------    ------    --------
-ablation-40-rafathenev2.cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6           43.98      39.72    44.72    7.149      0.357      28.800       0.553          0.805          0.173        0.696     0.616
-ablation-37-rafathenev2.cmrmix-shisa-v2-llama-3.1-8b-lr8e6                  43.09      39.29    43.69    7.105      0.358      28.900       0.549          0.273          0.187        0.671     0.591
 
-Model                                                                       Overall    EN       JA       Shaberi    MixEval    LiveBench    llm-jp-eval    JP RP-Bench    JP IFEval    IFEval    evalplus
----------------------------------------------------------------------       -------    -----    -----    -------    -------    ---------    -----------    -----------    ---------    ------    --------
-ablation-39-cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6                       42.28      38.58    43.61    5.422      0.372      25.500       0.507          N/A            0.153        0.674     0.555
-ablation-36-cmrmix-shisa-v2-llama-3.1-8b-lr8e6                              35.35      30.40    34.67    5.458      0.360      24.800       0.509          0.001          0.133        0.000     0.585
+Here is the just the cmrmix vs masked cmrmix
+
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-39-cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6                  | 42.28   | 38.58 | 43.61 | 5.422   | 0.372   | 25.500    | 0.507       | N/A         | 0.153     | 0.674  | 0.555    |
+| ablation-36-cmrmix-shisa-v2-llama-3.1-8b-lr8e6                         | 38.02   | 37.27 | 34.67 | 5.458   | 0.360   | 24.800    | 0.509       | 0.001       | 0.133     | 0.647  | 0.585    |
+
+And here it is blended:
+
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-40-rafathenev2.cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6      | 43.98   | 39.72 | 44.72 | 7.149   | 0.357   | 28.800    | 0.553       | 0.805       | 0.173     | 0.696  | 0.616    |
+| ablation-37-rafathenev2.cmrmix-shisa-v2-llama-3.1-8b-lr8e6             | 43.09   | 39.29 | 43.69 | 7.105   | 0.358   | 28.900    | 0.549       | 0.273       | 0.187     | 0.671  | 0.591    |
+
+
 
 # code-math-reasoning
 This experiment tests whether the addition of [shisa-ai/shisa-v2-code-math-reasoning-sft-mix](https://huggingface.co/datasets/shisa-ai/shisa-v2-code-math-reasoning-sft-mix), a 192.4K EN/JA code/math/reasoning dataset improves our performance.
@@ -38,7 +45,7 @@ This experiment tests whether the addition of [shisa-ai/shisa-v2-code-math-reaso
 | ablation-38-rafathenev2.cmrmix.fixedlength-shisa-v2-llama-3.1-8b-lr8e6 | 45.67   | 37.75 | 52.04 | 7.008   | 0.348   | 26.100    | 0.533       | N/A         | 0.147     | 0.670  | 0.598    |
 | ablation-37-rafathenev2.cmrmix-shisa-v2-llama-3.1-8b-lr8e6             | 43.09   | 39.29 | 43.69 | 7.105   | 0.358   | 28.900    | 0.549       | 0.273       | 0.187     | 0.671  | 0.591    |
 | meta-llama/Meta-Llama-3.1-8B-Instruct                                  | 42.30   | 45.19 | 35.07 | 6.459   | 0.434   | 29.200    | 0.241       | 0.673       | 0.153     | 0.807  | 0.640    |
-| ablation-36-cmrmix-shisa-v2-llama-3.1-8b-lr8e6                         | 35.35   | 30.40 | 34.67 | 5.458   | 0.360   | 24.800    | 0.509       | 0.001       | 0.133     | 0.000  | 0.585    |
+| ablation-36-cmrmix-shisa-v2-llama-3.1-8b-lr8e6                         | 38.02   | 37.27 | 34.67 | 5.458   | 0.360   | 24.800    | 0.509       | 0.001       | 0.133     | 0.647  | 0.585    |
 - the JA crm-mix should improve coding but doesn't, so something very wrong! (sure enough, our translation model was eliding the conversion, no bueno)
 
 
