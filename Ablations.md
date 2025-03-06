@@ -16,13 +16,36 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 
 # code-math-reasoning English
 We should see a coding improvement if we use only the "good" English code?
-11
-41
-42
+
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-11-rafathenev2-shisa-v2-llama-3.1-8b-lr8e6                    | 47.72   | 46.15 | 45.80 | 7.182   | 0.430   | 32.400    | 0.557       | 1.437       | 0.153     | 0.798  | 0.652    |
+| ablation-42-rafathenev2.cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6    | 42.69   | 38.59 | 43.13 | 7.089   | 0.357   | 27.600    | 0.557       | 0.087       | 0.173     | 0.662  | 0.610    |
 | meta-llama/Meta-Llama-3.1-8B-Instruct                                  | 42.30   | 45.19 | 35.07 | 6.459   | 0.434   | 29.200    | 0.241       | 0.673       | 0.153     | 0.807  | 0.640    |
+| ablation-41-cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6                | 37.69   | 38.33 | 33.24 | 5.172   | 0.358   | 27.500    | 0.515       | 0.000       | 0.113     | 0.650  | 0.567    |
+
+- is the Tulumix just bad?
+- It does not improve either our EN or JA when shuffled in. Every metric, including evalplus is worse.
+
+Here's a comparison of just the EN vs our questionable JA
+
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-11-rafathenev2-shisa-v2-llama-3.1-8b-lr8e6                    | 47.72   | 46.15 | 45.80 | 7.182   | 0.430   | 32.400    | 0.557       | 1.437       | 0.153     | 0.798  | 0.652    |
+| ablation-42-rafathenev2.cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6    | 42.69   | 38.59 | 43.13 | 7.089   | 0.357   | 27.600    | 0.557       | 0.087       | 0.173     | 0.662  | 0.610    |
+| meta-llama/Meta-Llama-3.1-8B-Instruct                                  | 42.30   | 45.19 | 35.07 | 6.459   | 0.434   | 29.200    | 0.241       | 0.673       | 0.153     | 0.807  | 0.640    |
+| ablation-41-cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6                | 37.69   | 38.33 | 33.24 | 5.172   | 0.358   | 27.500    | 0.515       | 0.000       | 0.113     | 0.650  | 0.567    |
+
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-40-rafathenev2.cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6      | 43.98   | 39.72 | 44.72 | 7.149   | 0.357   | 28.800    | 0.553       | 0.805       | 0.173     | 0.696  | 0.616    |
+| ablation-42-rafathenev2.cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6    | 42.69   | 38.59 | 43.13 | 7.089   | 0.357   | 27.600    | 0.557       | 0.087       | 0.173     | 0.662  | 0.610    |
 
 
-
+| Model                                                                  | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|------------------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-39-cmrmix.masked-shisa-v2-llama-3.1-8b-lr8e6                  | 42.28   | 38.58 | 43.61 | 5.422   | 0.372   | 25.500    | 0.507       | N/A         | 0.153     | 0.674  | 0.555    |
+| ablation-41-cmrmixen.masked-shisa-v2-llama-3.1-8b-lr8e6                | 37.69   | 38.33 | 33.24 | 5.172   | 0.358   | 27.500    | 0.515       | 0.000       | 0.113     | 0.650  | 0.567    |
 
 
 # code-math-reasoning Masking Test
