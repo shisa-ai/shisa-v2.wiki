@@ -12,6 +12,34 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 - seed=42 random pairwise
 
 
+# Extra native Japanese
+This is to test if extra synthetic Japanese generation improves Japanese:
+
+| Model                                                 | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| ----------------------------------------------------- | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| ablation-11-rafathenev2-shisa-v2-llama-3.1-8b-lr8e6   | 47.72   | 46.15 | 45.80 | 7.182   | 0.430   | 32.400    | 0.557       | 1.437       | 0.153     | 0.798  | 0.652    |
+| ablation-49-rafathenev2.magpief-shisa-v2-llama-3.1-8b | 43.07   | 39.25 | 43.30 | 7.154   | 0.401   | 19.700    | 0.539       | 0.020       | 0.193     | 0.767  | 0.610    |
+| meta-llama/Llama-3.1-8B-Instruct                      | 42.52   | 44.79 | 36.07 | 6.476   | 0.401   | 27.700    | 0.247       | 1.010       | 0.160     | 0.803  | 0.634    |
+- Results are about the same except that JP-IFEval is better
+
+
+# mathcode sanity check
+
+This is just to confirm that a mathcode only mix improves our coding ability:
+
+| Model                                            | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| ------------------------------------------------ | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| meta-llama/Llama-3.1-8B-Instruct                 | 42.52   | 44.79 | 36.07 | 6.476   | 0.442   | 27.700    | 0.247       | 1.010       | 0.160     | 0.803  | 0.634    |
+| ablation-50-mathcode-shisa-v2-llama-3.1-8b-lr8e6 | 38.72   | 36.53 | 35.24 | 6.150   | 0.395   | 15.200    | 0.385       | 0.003       | 0.147     | 0.733  | 0.671    |
+- Yes we get some improvements in EvalPlus
+- However, LiveBench code and data analysis give us 0.0 so something seems wrong. Data format wrong?
+	- Look at output.xlsx to see broken down scores
+	- look at results for raw output
+
+
+51 mathcode reasoning... 
+
+
 # code-math-reasoning on reasoning
 
 # code-math-reasoning English
@@ -127,11 +155,15 @@ For `ablation-37` we add `split: train[:50%]` to the config (see: https://github
 
 # Llama 3.1 vs Llama 3
 
-# Liger and Batch Size (Sanity Checks
+# Liger and Batch Size
 - ablation-01
 - ablation-02
 - ablation-03
 - ablation-04
+
+# Liger Kernel (Sanity Check)
+Confirmation that using the Liger Kernels improves training efficiency and doesn't negatively affect performance.
+	
 
 # 2025 Baseline Test (Sanity Check)
 
