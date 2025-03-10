@@ -2,6 +2,13 @@ While not all runs are directly linked/documented
 - Ablation final output/configs are published here: https://huggingface.co/shisa-ai
 - Runs/configs are published here: https://wandb.ai/augmxnt/shisa-v2
 
+
+SPIN+DPO
+DPO+SPIN
+SPIN
+DPO
+
+
 # Pairwise Ordering
 This experiment tests whether pairwise training improves performance.
 
@@ -10,6 +17,62 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 - seed=42 pairwise EN-JA
 - seed=42 pairwise JA-EN
 - seed=42 random pairwise
+
+
+# Adding Translation
+Adding the translation result:
+
+| Model                                                         | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| ------------------------------------------------------------- | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-8b-lr8e6        | 47.75   | 46.41 | 46.08 | 7.141   | 0.423   | 33.900    | 0.553       | 1.489       | 0.173     | 0.800  | 0.628    |
+| ablation-55-rafathenev2.rp.toklen-shisa-v2-llama-3.1-8b-lr8e6 | 47.36   | 46.16 | 45.72 | 7.151   | 0.423   | 32.600    | 0.553       | 0.961       | 0.207     | 0.809  | 0.616    |
+
+
+```
+MODEL=ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-8b-lr8e6 OPENAI_URL=http://localhost:8000/v1 ./run_translation_bench.sh
+vllm serve /fsx2/outputs/ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-8b-lr8e6 -tp 8 --gpu-memory-utilization 0.90 --num-scheduler-steps 20 --port 8000 --served-model-name ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-8b-lr8e6
+
+EASY
+---
+9   ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-...   1.276373   171            299  2.652980e-01  7.818317e+00
+9   ablation-55-rafathenev2.rp.tl-shisa-v2-llama-3...   0.862285   153            300  1.813070e-01  7.031378e+00
+
+HARD
+---
+10  ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-...  0.147662   208            420  0.145712  5.368485
+10  ablation-55-rafathenev2.rp.tl-shisa-v2-llama-3...  0.153531   208            420  0.153409  5.383076
+ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-... 5.368485
+```
+
+
+
+
+
+# Current vs Old
+
+shisa-v1.1-nemo-12b
+shisa-v1.1-llama3.1-8b
+shisa-v1.1-gamma-7b
+shisa-v1.1-7b
+
+
+
+| Model                     | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| ------------------------- | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| augmxnt/shisa-gamma-7b-v1 | 26.43   | 18.65 | 35.85 | 5.487   | 0.258   | 2.200     | 0.520       | 0.483       | 0.127     | 0.372  | 0.183    |
+| augmxnt/shisa-7b-v1       | 19.49   | 20.19 | 18.79 | 3.508   | 0.203   | 16.500    | 0.021       | 0.642       | 0.153     | 0.273  | 0.000    |
+
+
+
+
+# Multieval Sanity Check
+
+| Model                                                     | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| --------------------------------------------------------- | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| ablation-11-rafathenev2-shisa-v2-llama-3.1-8b-lr8e6       | 47.72   | 46.15 | 45.80 | 7.182   | 0.430   | 32.400    | 0.557       | 1.437       | 0.153     | 0.798  | 0.652    |
+| ablation-52-rafathenev2.0.8.0-shisa-v2-llama-3.1-8b-lr8e6 | 45.81   | 45.04 | 43.54 | 7.053   | 0.406   | 32.400    | 0.406       | 0.406       | 0.406     | 0.767  | 0.610    |
+| meta-llama/Llama-3.1-8B-Instruct                          | 42.52   | 44.79 | 36.07 | 6.459   | 0.434   | 29.200    | 0.241       | 0.673       | 0.153     | 0.803  | 0.634    |
+
 
 
 # Extra native Japanese
