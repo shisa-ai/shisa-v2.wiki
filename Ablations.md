@@ -18,6 +18,45 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 - seed=42 pairwise JA-EN
 - seed=42 random pairwise
 
+SimPO w/ 
+https://github.com/princeton-nlp/SimPO
+https://huggingface.co/datasets/princeton-nlp/gemma2-ultrafeedback-armorm
+
+
+
+# Added Yahoo set to SFT
+
+# SimPO vs DPO
+
+- ablation-60-a55.dpo.enja-shisa-v2-llama-3.1-8b
+
+# Initial DPO Tests
+This initial test uses https://huggingface.co/datasets/shisa-ai/allenai_llama-3.1-tulu-3-405b-preference-mixture-filter-datecutoff_jpn - a 46.5K subset of AI2's 361K row Tulu 405B preference set: https://huggingface.co/datasets/allenai/llama-3.1-tulu-3-405b-preference-mixture that uses Tulu 405B to create Japanese translations.
+
+We cannot use our dataset directly as there are mismatched rows that cause Axolotl to freak out. Instead, we have custom code that generates the clean prompt, chosen and rejected output:
+- ablation-55-rafathenev2.rp.tl - current SFT mix
+- ablation-58-a55.dpo.ultra - original EN chat results in a naive way (this is improper training)
+- ablation-59-a55.dpo.en - EN chat set
+- ablation-60-a55.dpo.enja - EN+JA chat sets shuffled
+- ablation-61-a55.dpo.enjanot - EN+JA + and shuffles in variants using the EN/JA cross sets as rejected - the theory is this would help with replying in the correct language, but it trains double the data, so I guess we'll see what happens
+- ablation-62-dpo.notseq - this takes ablation-60 (EN+JA) and then trains the EN/JA cross sets sequentially after
+
+We train all of these for 1 epoch at a low 5e-7 LR w/ linear decay and we see steady improvement of margins and accuracy that show that the DPO is effective with our hyper-paramaters.
+
+We don't get much benefit (slightly better, but really, within MOE):
+
+| Model                                               | Overall   | EN        | JA        | Shaberi   | MixEval   | LiveBench  | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval    | evalplus  |
+| --------------------------------------------------- | --------- | --------- | --------- | --------- | --------- | ---------- | ----------- | ----------- | --------- | --------- | --------- |
+| ablation-59-a55.dpo.en-shisa-v2-llama-3.1-8b        | **47.65** | 45.91     | **46.48** | 7.133     | **0.429** | 31.400     | 0.559       | **1.312**   | 0.207     | **0.810** | 0.622     |
+| ablation-60-a55.dpo.enja-shisa-v2-llama-3.1-8b      | 47.56     | 45.41     | 46.30     | **7.225** | 0.420     | 31.400     | 0.554       | 1.029       | 0.213     | 0.802     | **0.646** |
+| ablation-58-a55.dpo-shisa-v2-llama-3.1-8b           | 47.38     | 45.42     | 46.26     | 7.050     | 0.427     | 30.800     | **0.560**   | 1.163       | **0.227** | 0.801     | **0.628** |
+| ablation-55-rafathenev2.rp.tl-shisa-v2-llama-3.1-8b | 47.36     | **46.16** | 45.72     | **7.151** | 0.423     | **32.600** | 0.553       | 0.961       | 0.207     | 0.809     | 0.616     |
+| ablation-61-a55.dpo.enjanot-shisa-v2-llama-3.1-8b   | 47.13     | 45.73     | 45.77     | 7.166     | 0.435     | 30.700     | 0.555       | 1.001       | 0.200     | 0.803     | 0.610     |
+| ablation-62-dpo.notseq-ablation-60-a55.dpo.enja     | 42.88     | 40.50     | 41.76     | 6.893     | 0.401     | 25.400     | 0.512       | 0.777       | 0.120     | 0.715     | 0.604     |
+- While it's good to have JA preference data, one issue with having Tulu 405B do translations is that it will even out quality to certain level (good/bad) - if we are using preference data, we really need to do our own native generations
+- An additional factor is that translations are likely not the way to go vs generations from a quality perspective
+- JA perf improved even with EN only preference data, which is a useful data point
+
 
 # Adding Translation
 Adding the translation result:
