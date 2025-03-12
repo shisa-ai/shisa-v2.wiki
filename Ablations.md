@@ -8,7 +8,6 @@ DPO+SPIN
 SPIN
 DPO
 
-
 # Pairwise Ordering
 This experiment tests whether pairwise training improves performance.
 
@@ -18,17 +17,63 @@ Start with our best shisa-v1.1 SFT `ablation-11-rafathenev2` and try these four 
 - seed=42 pairwise JA-EN
 - seed=42 random pairwise
 
-SimPO w/ 
-https://github.com/princeton-nlp/SimPO
-https://huggingface.co/datasets/princeton-nlp/gemma2-ultrafeedback-armorm
 
+
+- [ ] Pairwise
+- [ ] Juku
+- [ ] SPIN
+- [ ] DNO
+## ArmoRM DPO
+SimPO has was being a pain, but since they had a DPO set I decided to throw an ablation on to test. It gives a bit more of a boost than the EN/JA test set we were using.
+
+- Preference set: https://huggingface.co/datasets/princeton-nlp/gemma2-ultrafeedback-armorm
+- Notes:
+	- https://github.com/princeton-nlp/SimPO
+	- https://huggingface.co/RLHFlow/ArmoRM-Llama3-8B-v0.1
+
+| Model                                               | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+| --------------------------------------------------- | ------- | ----- | ----- | ------- | ------- | --------- | ----------- | ----------- | --------- | ------ | -------- |
+| ablation-66-a55.dpo.armorm-shisa-v2-llama-3.1-8b    | 47.95   | 46.25 | 47.06 | 7.228   | 0.427   | 31.800    | 0.555       | 1.452       | 0.207     | 0.821  | 0.610    |
+| ablation-59-a55.dpo.en-shisa-v2-llama-3.1-8b        | 47.65   | 45.91 | 46.48 | 7.133   | 0.429   | 31.400    | 0.559       | 1.312       | 0.207     | 0.810  | 0.622    |
+| ablation-60-a55.dpo.enja-shisa-v2-llama-3.1-8b      | 47.56   | 45.41 | 46.30 | 7.225   | 0.420   | 31.400    | 0.554       | 1.029       | 0.213     | 0.802  | 0.646    |
+| ablation-55-rafathenev2.rp.tl-shisa-v2-llama-3.1-8b | 47.36   | 46.16 | 45.72 | 7.151   | 0.423   | 32.600    | 0.553       | 0.961       | 0.207     | 0.809  | 0.616    |
 
 
 # Added Yahoo set to SFT
 
+
+Hmm, looks like adding the Yahoo! data:
+- brings down Shaberi scores
+- improves mixeval
+- dramatically lowers LiveBench
+- slightly lowers llm-jp-eval
+- dramatically lowers jp rp-bench
+- lowers ifeval
+
+| Model                                                | Overall   | EN        | JA        | Shaberi   | MixEval   | LiveBench  | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval    | evalplus  |
+| ---------------------------------------------------- | --------- | --------- | --------- | --------- | --------- | ---------- | ----------- | ----------- | --------- | --------- | --------- |
+| ablation-53-rafathenev2.rp-shisa-v2-mistral-nemo-12b | **51.01** | **42.05** | **57.49** | **7.222** | 0.373     | **32.700** | **0.573**   | **6.504**   | 0.207     | **0.702** | **0.634** |
+| ablation-67-rafathenev2.rp.tl.yahoo-mistral-nemo-12b | 44.56     | 37.70     | 47.88     | 6.875     | **0.398** | 24.500     | 0.558       | 2.209       | **0.240** | 0.600     | 0.622     |
+
+Sanity Check:
+
+| Model                                                           | Overall | EN    | JA    | Shaberi | MixEval | LiveBench | llm-jp-eval | JP RP-Bench | JP IFEval | IFEval | evalplus |
+|-----------------------------------------------------------------|---------|-------|-------|---------|---------|-----------|-------------|-------------|-----------|--------|----------|
+| ablation-53-rafathenev2.rp-shisa-v2-mistral-nemo-12b.run1       | 51.01   | 42.05 | 57.49 | 7.222   | 0.373   | 32.700    | 0.573       | 6.504       | 0.207     | 0.702  | 0.634    |
+| ablation-53-rafathenev2.rp-shisa-v2-mistral-nemo-12b            | 50.62   | 43.29 | 55.40 | 7.212   | 0.390   | 34.100    | 0.575       | 5.596       | 0.193     | 0.702  | 0.634    |
+| ablation-54-nemojp-shisa-v2-mistral-nemo-japanese-12b           | 47.22   | 39.73 | 50.86 | 7.283   | 0.332   | 29.800    | 0.582       | 1.968       | 0.307     | 0.727  | 0.665    |
+| ablation-67-rafathenev2.rp.tl.yahoo-mistral-nemo-12b.run1       | 44.56   | 37.70 | 47.88 | 6.875   | 0.398   | 24.500    | 0.558       | 2.209       | 0.240     | 0.600  | 0.622    |
+| ablation-67-rafathenev2.rp.tl.yahoo-mistral-nemo-12b            | 44.16   | 40.46 | 44.26 | 6.870   | 0.461   | 25.000    | 0.560       | 0.856       | 0.193     | 0.601  | 0.622    |
+
+
 # SimPO vs DPO
 
 - ablation-60-a55.dpo.enja-shisa-v2-llama-3.1-8b
+- 
+SimPO w/ 
+https://github.com/princeton-nlp/SimPO
+https://huggingface.co/datasets/princeton-nlp/gemma2-ultrafeedback-armorm
+Currently broken in TRL for multiGPU?
 
 # Initial DPO Tests
 This initial test uses https://huggingface.co/datasets/shisa-ai/allenai_llama-3.1-tulu-3-405b-preference-mixture-filter-datecutoff_jpn - a 46.5K subset of AI2's 361K row Tulu 405B preference set: https://huggingface.co/datasets/allenai/llama-3.1-tulu-3-405b-preference-mixture that uses Tulu 405B to create Japanese translations.
@@ -57,7 +102,6 @@ We don't get much benefit (slightly better, but really, within MOE):
 - An additional factor is that translations are likely not the way to go vs generations from a quality perspective
 - JA perf improved even with EN only preference data, which is a useful data point
 
-
 # Adding Translation
 Adding the translation result:
 
@@ -82,9 +126,6 @@ HARD
 10  ablation-55-rafathenev2.rp.tl-shisa-v2-llama-3...  0.153531   208            420  0.153409  5.383076
 ablation-46-rafathenev2.rp-shisa-v2-llama-3.1-... 5.368485
 ```
-
-
-
 
 
 # Current vs Old
